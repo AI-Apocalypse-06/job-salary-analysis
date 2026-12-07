@@ -64,3 +64,15 @@ def test_database_schema_provenance_and_deduplication(tmp_path):
     assert normalize_employer("Acme Corp., Inc.") == "acme"
     assert normalize_employer("ACME LLC") == "acme"
     conn.close()
+
+
+def test_implausible_million_dollar_typo_excluded():
+    # Upstream parser bug where "$200,000k/yr" was parsed as 200,000,000.0
+    from src.collector import evaluate_salary
+    res = evaluate_salary({
+        "salaryMin": 170000.0,
+        "salaryMax": 200000000.0,
+        "salaryCurrency": "USD",
+        "salaryPeriod": "yearly",
+    })
+    assert res[2] is None and res[5] == 0

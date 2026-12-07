@@ -1,0 +1,44 @@
+{
+  "welch_comparison": {
+    "python_employers_n": 45,
+    "non_python_employers_n": 73,
+    "python_mean_usd": 200504.43,
+    "non_python_mean_usd": 188869.12,
+    "mean_difference_usd": 11635.31,
+    "ci_95_low_usd": -8676.31,
+    "ci_95_high_usd": 31946.93,
+    "welch_t_stat": 1.1366,
+    "welch_df": 99.48,
+    "p_value": 0.2584,
+    "interpretation": "Observational association between a Python mention and advertised annual USD salary midpoint among employers disclosing salary ranges (1 earliest listing per employer)."
+  },
+  "modeling": {
+    "total_eligible_listings": 196,
+    "total_unique_employers": 118,
+    "same_employer_exact_title_duplicates": 1,
+    "dev_listings": 148,
+    "dev_employers": 94,
+    "test_listings": 48,
+    "test_employers": 24,
+    "cv_5fold_grouped_mae_usd": {
+      "baseline_mean": 45398.8,
+      "ridge": 33571.61,
+      "decision_tree": 51019.88
+    },
+    "best_params": {
+      "ridge": {
+        "model__alpha": 1.0
+      },
+      "decision_tree": {
+        "model__max_depth": 2,
+        "model__min_samples_leaf": 6
+      }
+    },
+    "holdout_evaluated": true,
+    "holdout_test_mae_usd": {
+      "baseline_mean": 28851.23,
+      "ridge": 33667.49,
+      "decision_tree": 31388.75
+    }
+  }
+}

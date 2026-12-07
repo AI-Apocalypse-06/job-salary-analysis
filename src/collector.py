@@ -179,7 +179,7 @@ def evaluate_salary(raw_job: dict):
   if (
       s_min is not None
       and s_max is not None
-      and 0 < s_min <= s_max
+      and 0 < s_min <= s_max <= 1_000_000
       and curr == "USD"
       and period in ("yearly", "annual", "year")
   ):
