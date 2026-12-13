@@ -80,6 +80,34 @@ def load_data(db_path: Path = DB_PATH):
     return jobs_df, skills_df
 
 
+
+    # Figure 5: Salary Disclosure & Currency/Period Breakdown (All Collected Listings)
+    def _cat(row):
+        if row["is_salary_eligible"] == 1:
+            return "Eligible: Annual USD"
+        curr = row["salary_currency"] if pd.notna(row["salary_currency"]) and str(row["salary_currency"]).strip() else "None"
+        per = row["salary_period"] if pd.notna(row["salary_period"]) and str(row["salary_period"]).strip() else "None"
+        if curr == "None" and per == "None":
+            return "No Salary Disclosed"
+        if curr == "USD" and per == "hourly":
+            return "Excluded: USD Hourly"
+        if curr in ("EUR", "CAD", "GBP", "PLN", "CZK", "SEK", "CNY", "AUD"):
+            return f"Excluded: Non-USD ({curr})"
+        return "Excluded: Other / Quarantined"
+
+    cat_counts = jobs_df.apply(_cat, axis=1).value_counts().sort_values(ascending=True)
+    fig, ax = plt.subplots(figsize=(8.5, 4.5))
+    bars = ax.barh(cat_counts.index, cat_counts.values, color="#2563eb")
+    ax.set_title("Salary Disclosure & Eligibility Breakdown Across All Remote IT Listings (N = 641)")
+    ax.set_xlabel("Number of Unique Job Postings")
+    for bar, val in zip(bars, cat_counts.values):
+        ax.text(val + 4, bar.get_y() + bar.get_height() / 2, f"{val} ({val/len(jobs_df)*100:.1f}%)", va="center", fontsize=9)
+    ax.set_xlim(0, max(cat_counts.values) * 1.18)
+    fig.tight_layout()
+    fig.savefig(FIG_DIR / "05_salary_disclosure_breakdown.png", dpi=200)
+    plt.close(fig)
+
+
 def run_primary_welch_test(eligible_df: pd.DataFrame) -> dict:
     # Earliest eligible listing per normalized_employer; lowest source_job_id breaks same-run ties
     dedup = (
