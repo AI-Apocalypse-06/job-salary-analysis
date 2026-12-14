@@ -1,10 +1,10 @@
-# Remote IT Job Postings: Technical Skill Demand and Advertised Salary Analysis (UDE5014CM CW2 — Final Report)
+# Remote IT Job Postings: Technical Skill Demand and Advertised Salary Analysis (UDE5014CM CW2 Final Report)
 
 **Author:** Abdurakhmon Ibragimov  
 **Module:** UDE5014CM — Data Science and Database Development (Coursework 2)  
 **Assessment Window:** 21 November 2026 – 4 December 2026 (Asia/Tashkent, UTC+05:00)  
 **Submission Date:** 14 December 2026  
-**GitHub Repository:** `https://github.com/AI-Apocalypse-06/job-salary-analysis` (Commit `64cf44d`)  
+**GitHub Repository:** `https://github.com/AI-Apocalypse-06/job-salary-analysis` (Commit `245e091`)  
 **Primary Data Source:** [Jobicy Public Remote Jobs API](https://jobicy.com) (`https://jobicy.com/api/v2/remote-jobs?count=100&industry=dev`)  
 
 ---
@@ -16,7 +16,7 @@ This report investigates technical skill demand and advertised annual USD salary
 Key empirical findings from the frozen dataset are:
 1. **Skill Demand Concentration:** **Python** is the single most requested technical skill (**224** listings, **34.9%** of all vacancies), followed by **Go** (**198**, **30.9%**), **AWS** (**179**, **27.9%**), **TypeScript** (**171**, **26.7%**), and **React** (**154**, **24.0%**).
 2. **Salary Disclosure & Geographic Skew:** Only **30.6%** (**196 / 641**) of remote IT vacancies disclose clean, bounded annual USD salary ranges (mean **$195,235.13**, range **$21,000 – $365,000**), while **51.5%** (**330 / 641**) omit compensation entirely and **17.9%** (**115 / 641**) report non-USD currencies, hourly/monthly rates, or malformed bounds. Disclosing roles are heavily concentrated in North America (**USA Senior** $n = 104, mean **207,349.39** **USA Director** n = 26, mean **$221,052.40**).
-3. **Statistical Hypothesis Evaluation (Welch’s Two-Sample *t*-Test):** Among the **118 unique employers** (deduplicated via each employer’s earliest observed listing to prevent multi-posting bias), employers mentioning Python (n = 45) advertise a mean annual midpoint of **$200,504.43** compared with **$188,869.12** for non-Python employers (n = 73). The observed **+$11,635.31** premium is **not statistically significant** ($t(99.48) = 1.1366, p = 0.2584, 95% CI: [-$8,676.31,\ +$31,946.93]$).
+3. **Statistical Hypothesis Evaluation (Welch’s Two-Sample *t*-Test):** Among the **118 unique employers** (deduplicated via each employer’s earliest observed listing to prevent multi-posting bias), employers mentioning Python (n = 45) advertise a mean annual midpoint of **$200,504.43** compared with **$188,869.12** for non-Python employers (n = 73). The observed **+$11,635.31** premium is **not statistically significant** ($t(99.48) = 1.1366, p = 0.2584, 95% CI: [-8,676.31, +31,946.93]$).
 4. **Employer-Grouped Predictive Modeling:** Using strict `GroupShuffleSplit` (80/20 employer split: 94 development employers / 148 listings; 24 held-out test employers / 48 listings) and text salary masking to prevent target leakage, regularized **Ridge Regression** (α = 1.0) achieved **$33,571.61** 5-fold GroupKFold CV MAE (beating the **$45,398.80** mean baseline by 26.1%) and generalized with virtually zero degradation to **$33,667.49** MAE on the held-out test set. However, on the 24 unseen test employers, the global mean baseline (**$28,851.23** MAE) and shallow **Decision Tree** (**31,388.75** MAE) achieved lower absolute error due to narrower salary variance in the test split and unobserved firm-level compensation factors (e.g., funding stage and equity).
 
 ---
@@ -40,7 +40,7 @@ Automated ingestion ran via macOS `launchd` (`com.itzibragimov.jobicy.collector`
 
 ### 2.3 Data Quality Case Study: Upstream `$200,000k/yr` Parser Anomaly
 During pre-evaluation data auditing (`run_queries.py`), a severe upstream data-entry anomaly was detected in `job_id = 503` (`source_job_id = 164553`, *Staff Software Engineer* at Elation Health, ingested in Run 22). The raw HTML posting contained:
-> `Salary: $170,000 - $200,000k/yr USD OR $185,000 - $215,000k/yr CAD`
+> `Salary: 170,000 - 200,000k/yr USD OR 185,000 - 215,000k/yr CAD`
 
 Because the recruiter appended a redundant `k` to `$200,000`, Jobicy’s upstream API parser multiplied `200,000 × 1,000` and emitted `salaryMax = 200000000.0` (`$200,000,000`), yielding a raw midpoint of **$100,085,000.00**. Left unfiltered, this single typo distorted the Python employer mean from **$200,504.43** to **$2,371,906.51**.
 
@@ -119,21 +119,21 @@ To uphold strict experimental discipline, the held-out test set was kept complet
 | Unique Disclosing Employers | 55 | 118 |
 | Python Employers (n_1) / Mean USD | 20 / $190,198.12 | 45 / $200,504.43 |
 | Non-Python Employers (n_0) / Mean USD | 35 / $181,982.77 | 73 / $188,869.12 |
-| Observed Difference (Python − Non-Python) | +$8,215.35 ($p = 0.5500) | **+11,635.31 (p = 0.2584)** |
+| Observed Difference (Python − Non-Python) | +8,215.35 (p = 0.5500) | **+11,635.31 (p = 0.2584)** |
 | 5-Fold Grouped CV MAE: Mean Baseline | $41,005.91 | **$45,398.80** |
-| 5-Fold Grouped CV MAE: Ridge Regression | $39,263.32 ($\alpha = 10.0) | **33,571.61 (α = 1.0)** |
+| 5-Fold Grouped CV MAE: Ridge Regression | 39,263.32 (α = 10.0) | **33,571.61 (α = 1.0)** |
 | 5-Fold Grouped CV MAE: Decision Tree | $35,712.87 | **$51,019.88** |
-| Held-Out Test MAE (Evaluated Once) | *Locked (`false`)* | **Baseline $28,851.23 | Tree $31,388.75 | Ridge $33,667.49** |
+| Held-Out Test MAE (Evaluated Once) | *Locked (`false`)* | **Baseline $28,851.23; Tree $31,388.75; Ridge $33,667.49** |
 
 ### 4.2 Welch’s Two-Sample *t*-Test on Employer-Deduplicated Cohort
-Because large employers post multiple roles with standardized pay bands, pooling raw listings violates observation independence. Retaining exactly one earliest listing per normalized employer yields **$N = 118** independent employers**:
+Because large employers post multiple roles with standardized pay bands, pooling raw listings violates observation independence. Retaining exactly one earliest listing per normalized employer yields **N = 118 independent employers**:
 
 ![Python vs Non-Python Employer Salary Comparison](reports/figures/03_python_employer_salary_comparison.png)
 
 * **Python-Mentioning Employers (n = 45):** Mean = **$200,504.43**, Min = **$105,000.00**, Max = **$365,000.00**.
 * **Non-Python Employers (n = 73):** Mean = **$188,869.12**, Min = **$21,000.00**, Max = **$330,000.00**.
 * **Welch’s *t*-Statistic:** t = 1.1366 (df = 99.48), **p = 0.2584**.
-* **Mean Difference & 95% CI:** **+$11,635.31**, 95% CI **$[-$8,676.31,\ +$31,946.93]$**.
+* **Mean Difference & 95% CI:** **+$11,635.31**, 95% CI **[-8,676.31, +31,946.93]**.
 
 **Interpretation:** Although Python-mentioning employers advertise **$11,635.31** higher annual midpoints on average (and avoid the sub-$100k lower tail seen in non-Python postings), p = 0.2584 > 0.05 and the 95% confidence interval spans zero. We therefore **fail to reject the null hypothesis**:
 
