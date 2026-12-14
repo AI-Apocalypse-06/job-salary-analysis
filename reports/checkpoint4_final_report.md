@@ -3,7 +3,8 @@
 **Author:** Abdurakhmon Ibragimov  
 **Module:** UDE5014CM — Data Science and Database Development (Coursework 2)  
 **Assessment Window:** 21 November 2026 – 4 December 2026 (Asia/Tashkent, UTC+05:00)  
-**Submission Date:** 7 December 2026 (Ahead of 14 December 2026 Deadline)  
+**Submission Date:** 14 December 2026  
+**GitHub Repository:** `https://github.com/AI-Apocalypse-06/job-salary-analysis` (Commit `64cf44d`)  
 **Primary Data Source:** [Jobicy Public Remote Jobs API](https://jobicy.com) (`https://jobicy.com/api/v2/remote-jobs?count=100&industry=dev`)  
 
 ---
@@ -35,7 +36,7 @@ Automated ingestion ran via macOS `launchd` (`com.itzibragimov.jobicy.collector`
 * **Network Fault Tolerance:** During Run 4 (`2026-11-23T05:18:04+05:00`), a transient DNS/network outage occurred; `collector.py` logged `status_flag = URLError` cleanly without corrupting database state, and Run 5 recovered 63 seconds later (`HTTP 200`, inserting 49 new unique listings).
 * **Strict Cutoff Freeze:** On 5 December 2026, the background `launchd` agent was permanently unloaded (`launchctl unload`) and two early-morning post-cutoff passes (`run_id` 32–33) were trimmed from the assessed snapshot so that every record strictly falls within `2026-11-21` through `2026-12-04` (Asia/Tashkent).
 
-!b[Daily Collection Yield](figures/01_daily_collection_yield.png)
+![Daily Collection Yield](reports/figures/01_daily_collection_yield.png)
 
 ### 2.3 Data Quality Case Study: Upstream `$200,000k/yr` Parser Anomaly
 During pre-evaluation data auditing (`run_queries.py`), a severe upstream data-entry anomaly was detected in `job_id = 503` (`source_job_id = 164553`, *Staff Software Engineer* at Elation Health, ingested in Run 22). The raw HTML posting contained:
@@ -46,7 +47,7 @@ Because the recruiter appended a redundant `k` to `$200,000`, Jobicy’s upstrea
 **Governance Remediation:**
 1. Tightened `evaluate_salary()` in `src/collector.py` with an explicit annual USD plausibility ceiling (`0 < salary_min <= salary_max <= 1,000,000`).
 2. Reclassified `job_id = 503` to `is_salary_eligible = 0` (`salary_midpoint_usd = NULL`)—preserving the valid job metadata and extracted skills (`Python`, `MySQL`, `React`, `AWS`) while excluding the corrupted compensation figure from statistical and ML cohorts.
-3. Recorded an immutable audit entry in `quarantine_records` under `run_id = 22` and added automated unit-test coverage (`test_implausible_million_dollar_typo_excluded` in `tests/test_collector.py`) passing **7 / 7** `pytest` tests.
+3. Recorded an immutable audit entry in `quarantine_records` under `run_id = 22` and added automated unit-test coverage (`test_implausible_million_dollar_typo_excluded` in `tests/test_collector.py`) passing **8 / 8** `pytest` tests.
 
 ---
 
@@ -66,10 +67,13 @@ Across all **641** unique vacancies, annual USD salary eligibility separates cle
 | 0 (Excluded) | USD | monthly | 5 | 0.8% | — |
 | 0 (Excluded) | Other / Malformed / Anomaly | mixed | 17 | 2.7% | — |
 
+
+![Figure 5: Salary Disclosure and Eligibility Breakdown](reports/figures/05_salary_disclosure_breakdown.png)
+
 ### 3.2 Technical Skill Demand Frequency (`Query 3`)
 Python, Go, and AWS dominate remote backend and cloud-native engineering demand across both the full corpus ($T = 641$) and the salary-eligible cohort ($n = 196$):
 
-!b[Skill Demand Frequency](figures/02_skill_demand_frequency.png)
+![Skill Demand Frequency](reports/figures/02_skill_demand_frequency.png)
 
 | Rank | Technical Skill | Total Mentions ($N=641$) | % Of All Vacancies | Salary-Eligible Mentions ($n=196$) |
 | :---: | :---: | :---: | :---: | :---: |
@@ -87,7 +91,7 @@ Python, Go, and AWS dominate remote backend and cloud-native engineering demand 
 ### 3.3 Geographic and Seniority Stratification (`Query 5`)
 US-eligible senior and leadership engineering roles account for the majority of disclosed USD salaries and exhibit substantial compensation premiums over global/LATAM-restricted postings:
 
-![Salary by Seniority and Geography](figures/04_salary_by_seniority_geo.png)
+![Salary by Seniority and Geography](reports/figures/04_salary_by_seniority_geo.png)
 
 | Geography Scope | Seniority Level | Eligible Listings | Mean Annual Salary (USD) |
 | :---: | :---: | :---: | :---: |
@@ -124,7 +128,7 @@ Ty uphold strict experimental discipline, the held-out test set was kept complet
 ### 4.2 Welch’s Two-Sample *t*-Test on Employer-Deduplicated Cohort
 Because large employers post multiple roles with standardized pay bands, pooling raw listings violates observation independence. Retaining exactly one earliest listing per normalized employer yields **$N = 118** independent employers**:
 
-![Python vs Non-Python Employer Salary Comparison](figures/03_python_employer_salary_comparison.png)
+![Python vs Non-Python Employer Salary Comparison](reports/figures/03_python_employer_salary_comparison.png)
 
 * **Python-Mentioning Employers ($n = 45$):** Mean = ***$200,504.43**, Min = ***$105,000.00**, Max = ***$365,000.00**.
 * **Non-Python Employers ($n = 73$):** Mean = **$188,869.12**, Min = ***$21,000.00**, Max = **$330,000.00**;.
@@ -155,6 +159,6 @@ To evaluate whether advertised annual USD salary midpoints can be predicted for 
 
 To reproduce all results from a clean checkout:
 1. **Install dependencies:** `python3 -m pip install -r requirements.txt`
-2. **Verify automated unit & leakage tests (7/7 passing):** `python3 -m pytest -v`
+2. **Verify automated unit & leakage tests (8/8 passing):** `python3 -m pytest -v`
 3. **Execute stakeholder SQL reports:** `python3 src/run_queries.py`
 4. **Reproduce frozen evaluation outputs (`reports/final_frozen_results.json` and `reports/figures/*.png`):** `python3 src/analysis_and_modeling.py --evaluate-holdout`
