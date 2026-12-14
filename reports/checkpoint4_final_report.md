@@ -15,9 +15,9 @@ This report investigates technical skill demand and advertised annual USD salary
 
 Key empirical findings from the frozen dataset are:
 1. **Skill Demand Concentration:** **Python** is the single most requested technical skill (**224** listings, **34.9%** of all vacancies), followed by **Go** (**198**, **30.9%**), **AWS** (**179**, **27.9%**), **TypeScript** (**171**, **26.7%**), and **React** (**154**, **24.0%**).
-2. **Salary Disclosure & Geographic Skew:** Only **30.6%** (**196 / 641**) of remote IT vacancies disclose clean, bounded annual USD salary ranges (mean **$195,235.13**, range **$21,000 – $365,000**), while **51.5%** (**330 / 641**) omit compensation entirely and **17.9%** (**115 / 641**) report non-USD currencies, hourly/monthly rates, or malformed bounds. Disclosing roles are heavily concentrated in North America (**USA Senior** $n = 104$, mean **$207,349.39** **USA Director** $n = 26$, mean **$221,052.40**).
-3. **Statistical Hypothesis Evaluation (Welch’s Two-Sample *t*-Test):** Among the **118 unique employers** (deduplicated via each employer’s earliest observed listing to prevent multi-posting bias), employers mentioning Python ($n = 45$) advertise a mean annual midpoint of **$200,504.43** compared with **$188,869.12** for non-Python employers ($n = 73$). The observed **+$11,635.31** premium is **not statistically significant** ($t(99.48) = 1.1366$, $p = 0.2584$, 95% CI: $[-$8,676.31,\ +$31,946.93]$).
-4. **Employer-Grouped Predictive Modeling:** Using strict `GroupShuffleSplit` (80/20 employer split: 94 development employers / 148 listings; 24 held-out test employers / 48 listings) and text salary masking to prevent target leakage, regularized **Ridge Regression** ($\alpha = 1.0$) achieved **$33,571.61** 5-fold GroupKFold CV MAE (beating the **$45,398.80** mean baseline by 26.1%) and generalized with virtually zero degradation to **$33,667.49** MAE on the held-out test set. However, on the 24 unseen test employers, the global mean baseline (**$28,851.23** MAE) and shallow **Decision Tree** (**31,388.75** MAE) achieved lower absolute error due to narrower salary variance in the test split and unobserved firm-level compensation factors (e.g., funding stage and equity).
+2. **Salary Disclosure & Geographic Skew:** Only **30.6%** (**196 / 641**) of remote IT vacancies disclose clean, bounded annual USD salary ranges (mean **$195,235.13**, range **$21,000 – $365,000**), while **51.5%** (**330 / 641**) omit compensation entirely and **17.9%** (**115 / 641**) report non-USD currencies, hourly/monthly rates, or malformed bounds. Disclosing roles are heavily concentrated in North America (**USA Senior** $n = 104, mean **207,349.39** **USA Director** n = 26, mean **$221,052.40**).
+3. **Statistical Hypothesis Evaluation (Welch’s Two-Sample *t*-Test):** Among the **118 unique employers** (deduplicated via each employer’s earliest observed listing to prevent multi-posting bias), employers mentioning Python (n = 45) advertise a mean annual midpoint of **$200,504.43** compared with **$188,869.12** for non-Python employers (n = 73). The observed **+$11,635.31** premium is **not statistically significant** ($t(99.48) = 1.1366, p = 0.2584, 95% CI: [-$8,676.31,\ +$31,946.93]$).
+4. **Employer-Grouped Predictive Modeling:** Using strict `GroupShuffleSplit` (80/20 employer split: 94 development employers / 148 listings; 24 held-out test employers / 48 listings) and text salary masking to prevent target leakage, regularized **Ridge Regression** (α = 1.0) achieved **$33,571.61** 5-fold GroupKFold CV MAE (beating the **$45,398.80** mean baseline by 26.1%) and generalized with virtually zero degradation to **$33,667.49** MAE on the held-out test set. However, on the 24 unseen test employers, the global mean baseline (**$28,851.23** MAE) and shallow **Decision Tree** (**31,388.75** MAE) achieved lower absolute error due to narrower salary variance in the test split and unobserved firm-level compensation factors (e.g., funding stage and equity).
 
 ---
 
@@ -71,11 +71,11 @@ Across all **641** unique vacancies, annual USD salary eligibility separates cle
 ![Figure 5: Salary Disclosure and Eligibility Breakdown](reports/figures/05_salary_disclosure_breakdown.png)
 
 ### 3.2 Technical Skill Demand Frequency (`Query 3`)
-Python, Go, and AWS dominate remote backend and cloud-native engineering demand across both the full corpus ($T = 641$) and the salary-eligible cohort ($n = 196$):
+Python, Go, and AWS dominate remote backend and cloud-native engineering demand across both the full corpus (T = 641) and the salary-eligible cohort (n = 196):
 
 ![Skill Demand Frequency](reports/figures/02_skill_demand_frequency.png)
 
-| Rank | Technical Skill | Total Mentions ($N=641$) | % Of All Vacancies | Salary-Eligible Mentions ($n=196$) |
+| Rank | Technical Skill | Total Mentions (N=641) | % Of All Vacancies | Salary-Eligible Mentions (n=196) |
 | :---: | :---: | :---: | :---: | :---: |
 | 1 | **Python** | 224 | 34.9% | 72 |
 | 2 | **Go** | 198 | 30.9% | 66 |
@@ -115,13 +115,13 @@ To uphold strict experimental discipline, the held-out test set was kept complet
 
 | Metric / Cohort Attribute | Checkpoint 3 (Day 1 Snapshot, 21 Nov) | Checkpoint 4 (Frozen Snapshot, 21 Nov – 4 Dec) |
 | :---: | :---: | :---: |
-| Total Salary-Eligible Listings ($N=196$) | 75 | 196 |
+| Total Salary-Eligible Listings (N=196) | 75 | 196 |
 | Unique Disclosing Employers | 55 | 118 |
-| Python Employers ($n_1$) / Mean USD | 20 / $190,198.12 | 45 / $200,504.43 |
-| Non-Python Employers ($n_0$) / Mean USD | 35 / $181,982.77 | 73 / $188,869.12 |
-| Observed Difference (Python − Non-Python) | +$8,215.35 ($p = 0.5500$) | **+$11,635.31 ($p = 0.2584$)** |
+| Python Employers (n_1) / Mean USD | 20 / $190,198.12 | 45 / $200,504.43 |
+| Non-Python Employers (n_0) / Mean USD | 35 / $181,982.77 | 73 / $188,869.12 |
+| Observed Difference (Python − Non-Python) | +$8,215.35 ($p = 0.5500) | **+11,635.31 (p = 0.2584)** |
 | 5-Fold Grouped CV MAE: Mean Baseline | $41,005.91 | **$45,398.80** |
-| 5-Fold Grouped CV MAE: Ridge Regression | $39,263.32 ($\alpha = 10.0$) | **$33,571.61 ($\alpha = 1.0$)** |
+| 5-Fold Grouped CV MAE: Ridge Regression | $39,263.32 ($\alpha = 10.0) | **33,571.61 (α = 1.0)** |
 | 5-Fold Grouped CV MAE: Decision Tree | $35,712.87 | **$51,019.88** |
 | Held-Out Test MAE (Evaluated Once) | *Locked (`false`)* | **Baseline $28,851.23 | Tree $31,388.75 | Ridge $33,667.49** |
 
@@ -130,17 +130,17 @@ Because large employers post multiple roles with standardized pay bands, pooling
 
 ![Python vs Non-Python Employer Salary Comparison](reports/figures/03_python_employer_salary_comparison.png)
 
-* **Python-Mentioning Employers ($n = 45$):** Mean = **$200,504.43**, Min = **$105,000.00**, Max = **$365,000.00**.
-* **Non-Python Employers ($n = 73$):** Mean = **$188,869.12**, Min = **$21,000.00**, Max = **$330,000.00**.
-* **Welch’s *t*-Statistic:** $t = 1.1366$ ($\text{df} = 99.48$), **p = 0.2584**.
+* **Python-Mentioning Employers (n = 45):** Mean = **$200,504.43**, Min = **$105,000.00**, Max = **$365,000.00**.
+* **Non-Python Employers (n = 73):** Mean = **$188,869.12**, Min = **$21,000.00**, Max = **$330,000.00**.
+* **Welch’s *t*-Statistic:** t = 1.1366 (df = 99.48), **p = 0.2584**.
 * **Mean Difference & 95% CI:** **+$11,635.31**, 95% CI **$[-$8,676.31,\ +$31,946.93]$**.
 
-**Interpretation:** Although Python-mentioning employers advertise **$11,635.31** higher annual midpoints on average (and avoid the sub-$100k lower tail seen in non-Python postings), $p = 0.2584 > 0.05$ and the 95% confidence interval spans zero. We therefore **fail to reject the null hypothesis**:
+**Interpretation:** Although Python-mentioning employers advertise **$11,635.31** higher annual midpoints on average (and avoid the sub-$100k lower tail seen in non-Python postings), p = 0.2584 > 0.05 and the 95% confidence interval spans zero. We therefore **fail to reject the null hypothesis**:
 
 ### 4.3 Leak-Free Supervised Salary Prediction (`analysis_and_modeling.py`)
 To evaluate whether advertised annual USD salary midpoints can be predicted for **unseen employers**, the **196** eligible listings (**118** employers) were partitioned via `GroupShuffleSplit` (80/20) into a **Development Set** (**148** listings across **94** employers) and a **Held-Out Test Set** (**48** listings across **24** employers). All text descriptions had numeric currency expressions masked via regex prior to TF-IDF vectorization to prevent target leakage, and all TF-IDF/OneHot encoders were fit strictly inside `sklearn` `Pipeline` folds during 5-fold `GroupKFold` cross-validation:
 
-| Model Family | Selected Hyperparameters | 5-Fold Grouped CV MAE (Dev, $n=148$) | Held-Out Test MAE (Unseen Employers, $n=48$) |
+| Model Family | Selected Hyperparameters | 5-Fold Grouped CV MAE (Dev, n=148) | Held-Out Test MAE (Unseen Employers, n=48) |
 | :---: | :---: | :---: | :---: |
 | **Dummy Mean Baseline** | Predicts training fold mean | $45,398.80 | **$28,851.23** |
 | **Ridge Regression** | `alpha = 1.0` | **$33,571.60** | $33,667.49 |
@@ -150,7 +150,7 @@ To evaluate whether advertised annual USD salary midpoints can be predicted for 
 
 1. **Voluntary Disclosure & Geographic Selection Bias:** Only **30.6%** of Jobicy IT listings disclose annual USD salaries, and over **80%** of those target North American (`USA` / `Canada, USA`) candidates—likely driven by US state pay-transparency mandates (e.g., California, New York, Colorado). Findings therefore represent *disclosing North-America-oriented remote roles* rather than the entire global remote labor market.
 2. **Advertised Midpoints vs. Realized Total Compensation:** `salary_midpoint_usd` is a posted base-salary midpoint and excludes equity grants, bonuses, and final negotiated offers.
-3. **Observational Design:** Statistical comparisons ($p = 0.2584$) measure observational associations among posted job descriptions and cannot establish causal wage returns to learning Python.
+3. **Observational Design:** Statistical comparisons (p = 0.2584) measure observational associations among posted job descriptions and cannot establish causal wage returns to learning Python.
 4. **Ethical Compliance & Attribution:** Data collection respected Jobicy’s public API terms, included polite multi-second inter-page delays and single-pass `launchd` scheduling, stored no personal applicant or recruiter PII, and documented full source attribution.
 
 ---
